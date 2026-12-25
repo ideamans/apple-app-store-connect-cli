@@ -20,7 +20,7 @@ var rootCmd = &cobra.Command{
 // recorded in plugins/apple-app-store-connect-cli/.claude-plugin/plugin.json —
 // a test enforces that the two agree, and the release workflow enforces that
 // both agree with the git tag. Bump it in the same commit as the tag.
-const PluginVersion = "0.5.0"
+const PluginVersion = "0.5.1"
 
 // Root returns the assembled command tree without executing it, so the catalog
 // generator works from the same definition main dispatches on.
