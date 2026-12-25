@@ -204,17 +204,9 @@ build id or a build version string (the CFBundleVersion, e.g. "42").`,
 		if err != nil {
 			return err
 		}
-		buildID := verBuild
-		if !isDigits(verBuild) || len(verBuild) < 6 {
-			// Treat as a build version string; look it up for this app.
-			builds, err := c.List(ctx, "/v1/builds?filter[app]="+appID+"&filter[version]="+verBuild+"&limit=1")
-			if err != nil {
-				return err
-			}
-			if len(builds) == 0 {
-				return fmt.Errorf("no build with version %q for app %s (is it uploaded and processed?)", verBuild, appID)
-			}
-			buildID = builds[0].ID
+		buildID, err := bldResolveBuild(ctx, c, appID, verBuild)
+		if err != nil {
+			return err
 		}
 		_, err = c.Patch(ctx, "/v1/appStoreVersions/"+ver.ID, api.Body{
 			Data: api.Resource{
