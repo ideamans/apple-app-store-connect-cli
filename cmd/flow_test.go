@@ -264,3 +264,29 @@ func TestSubscriptionAvailabilityUpsert(t *testing.T) {
 		t.Fatalf("patched territories = %d, want 2", len(terrs))
 	}
 }
+
+// TestVersionSetBuild: --build accepts a build id as-is. Looking an id up as
+// filter[version] makes the API answer 500, so an id must not be looked up.
+func TestVersionSetBuild(t *testing.T) {
+	const id = "66801e48-b7f0-478d-9038-edf6576b90f9"
+	for _, ref := range []string{id, "4"} {
+		ts := newTestServer(t)
+		ts.respond("GET /v1/apps/123/appStoreVersions",
+			`{"data":[{"type":"appStoreVersions","id":"V1","attributes":{"versionString":"1.0","appStoreState":"PREPARE_FOR_SUBMISSION"}}],"links":{}}`)
+		ts.handle("GET /v1/builds", func(w http.ResponseWriter, r *http.Request) {
+			if got := r.URL.Query().Get("filter[version]"); got != "4" {
+				t.Errorf("looked up a build with filter[version]=%q", got)
+			}
+			w.Write([]byte(`{"data":[{"type":"builds","id":"` + id + `"}],"links":{}}`))
+		})
+		ts.respond("PATCH /v1/appStoreVersions/V1", `{"data":{"type":"appStoreVersions","id":"V1"}}`)
+
+		if err := runCommand(t, "version", "set-build", "--app", "123", "--build", ref); err != nil {
+			t.Fatalf("--build %s: %v", ref, err)
+		}
+		body := ts.lastBody("PATCH /v1/appStoreVersions/V1")
+		if got := dig(t, body, "data", "relationships", "build", "data", "id"); got != id {
+			t.Fatalf("--build %s attached %v", ref, got)
+		}
+	}
+}
