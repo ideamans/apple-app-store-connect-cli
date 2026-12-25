@@ -1,7 +1,7 @@
 {
   "name": "apple-app-store-connect-cli",
   "description": "Adds /asc-usage and /asc-install skills for the App Store Connect API: apps, versions, builds, TestFlight, in-app purchases, pricing, availability, screenshots and submission.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "Ideamans Inc.",
     "email": "support@ideamans.com"
